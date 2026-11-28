@@ -1,10 +1,19 @@
 /**
  * Framework-free boot page and failure report. It remains available when a
- * client plugin fails because React arrives only with the UI renderer.
+ * client module fails because React arrives only with the UI renderer.
  * @module @deepseek-ai/dsh-client-web/src/boot-page
  */
 import type { LoaderEntryState } from './loader-status.ts'
 import css from './boot-page.module.css'
+
+/** Product name shown above the boot spinner. */
+const BOOT_WORDMARK = 'AI 智能排程系统'
+
+/** Waiting hint shown while the client assembles. */
+const BOOT_HINT = '正在启动，请稍候…'
+
+/** Failure heading; the detail stays behind a disclosure so the page reads in one language. */
+const BOOT_FAILED_TITLE = '启动未完成'
 
 /** Create a div with one module class and optional text. */
 function div(className: string | undefined, text?: string): HTMLDivElement {
@@ -34,10 +43,10 @@ export class BootPage {
     this.root = div(css.boot)
     this.root.dataset.dshBoot = ''
     this.card = div(css.card)
-    this.wordmark = div(css.wordmark, 'HARNESS')
+    this.wordmark = div(css.wordmark, BOOT_WORDMARK)
     this.spinner = div(css.spinner)
     this.spinner.dataset.dshBootSpinner = ''
-    this.hint = div(css.hint, 'Loading plugins…')
+    this.hint = div(css.hint, BOOT_HINT)
     this.card.append(this.wordmark, this.spinner, this.hint)
     this.root.append(this.card)
     container.append(this.root)
@@ -89,9 +98,16 @@ export class BootPage {
       return
     }
     const report = div(css.failed)
-    report.append(div(css.failedTitle, 'Failed to load plugins'))
-    for (const id of failed) report.append(div(css.failedItem, id))
-    if (this.failure !== undefined) report.append(div(css.failedItem, this.failure))
+    report.append(div(css.failedTitle, BOOT_FAILED_TITLE))
+    report.append(div(css.failedItem, '应用未能完成启动。请关闭后重新打开；如果问题持续出现，请联系管理员。'))
+    const detail = document.createElement('details')
+    detail.className = css.failedDetail ?? ''
+    const summary = document.createElement('summary')
+    summary.className = css.failedSummary ?? ''
+    summary.textContent = '技术详情'
+    const body = div(css.failedItem, [this.failure, ...failed].filter(text => text !== undefined).join('\n'))
+    detail.append(summary, body)
+    report.append(detail)
     this.card.replaceChildren(this.wordmark, report)
   }
 

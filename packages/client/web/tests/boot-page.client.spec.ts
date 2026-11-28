@@ -11,11 +11,11 @@ function mount() {
 }
 
 describe('BootPage', () => {
-  it('draws the loading skeleton before any plugin state arrives', () => {
+  it('draws the loading skeleton before any module state arrives', () => {
     const { el } = mount()
     expect(el.firstElementChild?.getAttribute('data-dsh-boot')).toBe('')
-    expect(el.textContent).toContain('HARNESS')
-    expect(el.textContent).toContain('Loading plugins…')
+    expect(el.textContent).toContain('AI 智能排程系统')
+    expect(el.textContent).toContain('正在启动，请稍候…')
   })
 
   it('keeps loading while entries are active or loading', () => {
@@ -29,28 +29,32 @@ describe('BootPage', () => {
     expect(el.querySelector('[data-dsh-boot-spinner]')).toBe(spinner)
     page.setState('b', 'active')
     expect(spinner?.style.getPropertyValue('--dsh-boot-arc')).toBe('288deg')
-    expect(el.textContent).toContain('Loading plugins…')
-    expect(el.textContent).not.toContain('Failed to load plugins')
+    expect(el.textContent).toContain('正在启动，请稍候…')
+    expect(el.textContent).not.toContain('启动未完成')
   })
 
-  it('lists failed entries', () => {
+  it('summarizes failed entries in Chinese and keeps their ids behind the disclosure', () => {
     const { el, page } = mount()
     page.setState('@deepseek-ai/dsh-client-ui-layout', 'failed')
     page.setState('ok', 'active')
     page.setState('@deepseek-ai/dsh-client-ui-tool', 'failed')
-    expect(el.textContent).toContain('@deepseek-ai/dsh-client-ui-layout')
-    expect(el.textContent).toContain('@deepseek-ai/dsh-client-ui-tool')
+    const details = el.querySelector('details')
+    expect(el.textContent).toContain('启动未完成')
+    expect(el.textContent).toContain('技术详情')
+    expect(details?.textContent).toContain('@deepseek-ai/dsh-client-ui-layout')
+    expect(details?.textContent).toContain('@deepseek-ai/dsh-client-ui-tool')
     expect(el.textContent).not.toContain('ok')
-    expect(el.textContent).not.toContain('Loading plugins…')
+    expect(el.textContent).not.toContain('正在启动，请稍候…')
   })
 
-  it('shows the complete sweep report', () => {
+  it('keeps the technical report inside the disclosure', () => {
     const { el, page } = mount()
     const report = 'web boot: 1 entry did not activate\nx: pending (waiting for service: y)'
     page.fail(report)
     page.setState('a', 'active')
-    expect(el.textContent).toContain(report)
-    expect(el.textContent).not.toContain('Loading plugins…')
+    expect(el.querySelector('details')?.textContent).toContain(report)
+    expect(el.textContent).toContain('启动未完成')
+    expect(el.textContent).not.toContain('正在启动，请稍候…')
   })
 
   it('detaches on disposal', () => {

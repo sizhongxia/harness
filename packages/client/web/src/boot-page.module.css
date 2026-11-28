@@ -32,7 +32,7 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--dsw-alias-label-primary, var(--dsh-boot-label-primary));
 }
 
@@ -101,4 +101,17 @@
   line-height: 18px;
   color: var(--dsw-alias-label-secondary, var(--dsh-boot-label-secondary));
   white-space: pre-wrap;
+}
+
+.failedDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.failedSummary {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary, var(--dsh-boot-label-tertiary));
+  cursor: pointer;
 }
